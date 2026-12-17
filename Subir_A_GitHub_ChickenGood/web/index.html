@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chicken Good - Delivery Web | Creado por Marleny Peña</title>
+<style>
+  :root {
+    --brand: #c85014;
+    --brand-dark: #a63f0d;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --ok: #15803d;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --err-bg: #fee2e2;
+    --err-fg: #991b1b;
+    --info-bg: #dbeafe;
+    --info-fg: #1e40af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  .hidden { display: none !important; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 8px 14px; border-radius: 7px; font-size: 13.5px; font-weight: 500;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover { background: #f3f4f6; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  button.primary:hover { background: var(--brand-dark); }
+  button.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+  button.danger:hover { background: #b91c1c; }
+  button.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+  button.success:hover { background: #15803d; }
+  button.sm { padding: 5px 10px; font-size: 12.5px; }
+  input, select {
+    padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 7px;
+    font-size: 14px; width: 100%; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid #f59e0b66; border-color: var(--brand); }
+  label { font-size: 13px; font-weight: 600; color: #374151; display: block; margin-bottom: 4px; }
+
+  /* Login */
+  #loginView {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  }
+  .login-card {
+    width: 100%; max-width: 400px; background: #fff; border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.1); overflow: hidden;
+  }
+  .login-head { background: var(--brand); color: #fff; padding: 24px 22px; text-align: center; }
+  .login-head h1 { margin: 0; font-size: 22px; }
+  .login-head p { margin: 6px 0 0; opacity: .9; font-size: 13.5px; }
+  .login-body { padding: 22px; display: grid; gap: 14px; }
+  .alert {
+    padding: 10px 12px; border-radius: 8px; font-size: 13.5px; line-height: 1.4; white-space: pre-line;
+  }
+  .alert.err { background: var(--err-bg); color: var(--err-fg); }
+  .alert.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .alert.ok { background: #dcfce7; color: #166534; }
+
+  /* App layout */
+  header {
+    background: var(--brand); color: #fff; padding: 12px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  header h2 { margin: 0; font-size: 19px; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .user-pill {
+    background: rgba(255,255,255,.18); padding: 5px 11px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+  }
+  header button { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.35); }
+  header button:hover { background: rgba(255,255,255,.28); }
+
+  #trialBanner {
+    padding: 8px 16px; text-align: center; font-size: 13.5px; font-weight: 600;
+  }
+  #trialBanner.warn { background: var(--warn-bg); color: var(--warn-fg); border-bottom: 1px solid #fcd34d; }
+  #trialBanner.err { background: var(--err-bg); color: var(--err-fg); border-bottom: 1px solid #fca5a5; }
+
+  nav.tabs {
+    background: #fff; border-bottom: 1px solid var(--border); padding: 0 14px;
+    display: flex; gap: 4px; overflow-x: auto;
+  }
+  nav.tabs button {
+    border: none; border-bottom: 3px solid transparent; border-radius: 0;
+    padding: 12px 14px; background: transparent; white-space: nowrap; color: var(--muted);
+  }
+  nav.tabs button.active { border-bottom-color: var(--brand); color: var(--brand); font-weight: 700; }
+
+  main { max-width: 1180px; margin: 18px auto; padding: 0 14px 40px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .card h3 { margin: 0 0 12px; font-size: 16px; }
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f9fafb; font-weight: 700; color: #374151; white-space: nowrap; }
+  tbody tr:hover { background: #fff7ed; }
+  tr.selected { background: #ffedd5 !important; }
+
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .b-ok { background: #dcfce7; color: #166534; }
+  .b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .b-err { background: var(--err-bg); color: var(--err-fg); }
+  .b-info { background: var(--info-bg); color: var(--info-fg); }
+
+  .kpi { text-align: center; padding: 18px; }
+  .kpi .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 28px; font-weight: 800; color: var(--brand); margin-top: 6px; }
+  .total-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .total-num { font-size: 20px; font-weight: 800; color: var(--brand); }
+  .code-box {
+    background: #111827; color: #f9fafb; padding: 10px 12px; border-radius: 8px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-x: auto;
+  }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .modal {
+    background: #fff; border-radius: 12px; max-width: 440px; width: 100%; padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.2);
+  }
+  .modal h3 { margin: 0 0 14px; }
+  #toast {
+    position: fixed; bottom: 20px; right: 20px; padding: 11px 16px; border-radius: 9px;
+    color: #fff; background: #1f2937; font-size: 13.5px; font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,.2); z-index: 100; max-width: 380px;
+  }
+  #toast.err { background: #b91c1c; }
+  #toast.ok { background: #15803d; }
+  .creator-foot {
+    text-align: center; font-size: 12.5px; color: var(--muted);
+    padding: 14px 12px 22px; border-top: 1px solid var(--border); margin-top: 18px;
+  }
+  .creator-foot strong { color: var(--brand); }
+  .login-foot {
+    text-align: center; font-size: 12px; color: var(--muted);
+    padding: 0 22px 16px;
+  }
+  .login-foot strong { color: var(--brand); }
+</style>
+</head>
+<body>
+
+<!-- VISTA LOGIN -->
+<section id="loginView">
+  <form class="login-card" id="loginForm">
+    <div class="login-head">
+      <h1>Chicken Good</h1>
+      <p>Sistema de Ventas Delivery — Acceso Web</p>
+    </div>
+    <div class="login-body">
+      <div id="loginError" class="alert err hidden"></div>
+      <div>
+        <label for="inUser">Usuario</label>
+        <input id="inUser" autocomplete="username" required placeholder="Ej. superadmin">
+      </div>
+      <div>
+        <label for="inPass">Contraseña</label>
+        <input id="inPass" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="primary" style="width:100%; padding:10px;">Ingresar</button>
+    </div>
+    <div class="login-foot">Creado por <strong>Marleny Jovany Peña Medina</strong></div>
+  </form>
+</section>
+
+<!-- VISTA PRINCIPAL -->
+<div id="appView" class="hidden">
+  <header>
+    <h2>Chicken Good — Delivery Web</h2>
+    <div class="header-right">
+      <span class="user-pill" id="lblUsuario"></span>
+      <button type="button" onclick="abrirModalClave()">Cambiar clave</button>
+      <button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div id="trialBanner" class="hidden"></div>
+
+  <nav class="tabs" id="navTabs"></nav>
+
+  <main>
+    <!-- 1. NUEVO PEDIDO -->
+    <section id="tab-pedido" class="tab-sec hidden">
+      <div class="card">
+        <h3>Registrar nuevo pedido</h3>
+        <div class="grid grid-2" style="margin-bottom:12px;">
+          <div>
+            <label for="npCliente">Cliente</label>
+            <select id="npCliente"></select>
+          </div>
+          <div class="row" style="align-items:end;">
+            <div style="flex:2; min-width:170px;">
+              <label for="npProducto">Producto (con stock)</label>
+              <select id="npProducto"></select>
+            </div>
+            <div style="width:90px;">
+              <label for="npCantidad">Cant.</label>
+              <input id="npCantidad" type="number" min="1" max="100" value="1">
+            </div>
+            <button type="button" class="primary" onclick="agregarCarrito()">+ Agregar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Producto</th><th>Cant.</th><th>Precio (S/)</th><th>Subtotal (S/)</th><th></th></tr></thead>
+            <tbody id="npCarrito"></tbody>
+          </table>
+        </div>
+        <div class="total-bar">
+          <span class="total-num" id="npTotal">Total: S/ 0.00</span>
+          <button type="button" class="success" onclick="registrarPedido()">Registrar pedido</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEGUIMIENTO -->
+    <section id="tab-seguimiento" class="tab-sec hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">Seguimiento de pedidos</h3>
+          <div class="row">
+            <div style="min-width:190px;">
+              <select id="segRepartidor"></select>
+            </div>
+            <button type="button" class="primary sm" onclick="cambiarEstadoPedido('ENVIAR')">Enviar pedido</button>
+            <button type="button" class="success sm" onclick="cambiarEstadoPedido('ENTREGAR')">Marcar entregado</button>
+            <button type="button" class="danger sm" onclick="cambiarEstadoPedido('CANCELAR')">Cancelar</button>
+            <button type="button" class="sm" onclick="cargarSeguimiento()">Actualizar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Dirección</th><th>Repartidor</th><th>Total (S/)</th><th>Estado</th></tr></thead>
+            <tbody id="segTabla"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 id="segDetTitulo">Detalle del pedido (haz clic en una fila)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Producto</th><th>Cant.</th><th>Precio (S/)</th><th>Subtotal (S/)</th></tr></thead>
+            <tbody id="segDetalle"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PRODUCTOS -->
+    <section id="tab-productos" class="tab-sec hidden">
+      <div class="card">
+        <h3>Mantenimiento de Productos</h3>
+        <input type="hidden" id="prodId">
+        <div class="grid grid-4" style="margin-bottom:10px;">
+          <div><label>Nombre</label><input id="prodNombre"></div>
+          <div><label>Categoría</label><input id="prodCat" placeholder="Pollos, Bebidas, Extras..."></div>
+          <div><label>Precio (S/)</label><input id="prodPrecio" type="number" step="0.01" min="0"></div>
+          <div><label>Stock</label><input id="prodStock" type="number" min="0"></div>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="guardarProducto()">Guardar / Actualizar</button>
+          <button type="button" onclick="limpiarProducto()">Nuevo</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio (S/)</th><th>Stock</th><th>Acciones</th></tr></thead>
+          <tbody id="prodTabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. CLIENTES -->
+    <section id="tab-clientes" class="tab-sec hidden">
+      <div class="card">
+        <h3>Mantenimiento de Clientes</h3>
+        <input type="hidden" id="cliId">
+        <div class="grid grid-3" style="margin-bottom:10px;">
+          <div><label>Nombre</label><input id="cliNombre"></div>
+          <div><label>Teléfono</label><input id="cliTel"></div>
+          <div><label>Dirección</label><input id="cliDir"></div>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="guardarCliente()">Guardar / Actualizar</button>
+          <button type="button" onclick="limpiarCliente()">Nuevo</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th>Acciones</th></tr></thead>
+          <tbody id="cliTabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. REPARTIDORES -->
+    <section id="tab-repartidores" class="tab-sec hidden">
+      <div class="card">
+        <h3>Mantenimiento de Repartidores</h3>
+        <input type="hidden" id="repId">
+        <div class="grid grid-2" style="margin-bottom:10px;">
+          <div><label>Nombre</label><input id="repNombre"></div>
+          <div><label>Teléfono</label><input id="repTel"></div>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="guardarRepartidor()">Guardar / Actualizar</button>
+          <button type="button" onclick="limpiarRepartidor()">Nuevo</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="repTabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. REPORTES -->
+    <section id="tab-reportes" class="tab-sec hidden">
+      <div class="grid grid-3">
+        <div class="card kpi"><div class="lbl">Ventas de hoy</div><div class="val" id="repVentas">S/ 0.00</div></div>
+        <div class="card kpi"><div class="lbl">Pedidos de hoy</div><div class="val" id="repPedidos">0</div></div>
+        <div class="card kpi"><div class="lbl">Pedidos por entregar</div><div class="val" id="repPendientes">0</div></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">Top 10 productos más vendidos</h3>
+          <button type="button" class="sm" onclick="cargarReportes()">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Producto</th><th>Unidades vendidas</th><th>Ingresos (S/)</th></tr></thead>
+            <tbody id="repTop"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. USUARIOS (SOLO SUPERADMIN) -->
+    <section id="tab-usuarios" class="tab-sec hidden">
+      <div class="card">
+        <h3>Gestión de Usuarios y Permisos Temporales</h3>
+        <input type="hidden" id="usrId">
+        <div class="grid grid-3" style="margin-bottom:10px;">
+          <div><label>Nombre completo</label><input id="usrNombre"></div>
+          <div><label>Usuario (sin espacios)</label><input id="usrUser"></div>
+          <div><label>Contraseña (vacío = mantener al editar)</label><input id="usrClave" type="password"></div>
+          <div>
+            <label>Rol</label>
+            <select id="usrRol" onchange="toggleVigenciaUsuario()">
+              <option value="OPERADOR">OPERADOR</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="SUPERADMIN">SUPERADMIN</option>
+            </select>
+          </div>
+          <div>
+            <label>Permiso / Vigencia</label>
+            <select id="usrVig" onchange="toggleVigenciaUsuario()">
+              <option value="PERMANENTE">Permanente</option>
+              <option value="7">Prueba: 7 días</option>
+              <option value="15">Prueba: 15 días</option>
+              <option value="30">Prueba: 30 días</option>
+              <option value="CUSTOM">Prueba: personalizado (días)</option>
+            </select>
+          </div>
+          <div class="row">
+            <div style="width:105px;">
+              <label>Días</label>
+              <input id="usrDias" type="number" min="1" max="365" value="7" disabled>
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+              <input id="usrActivo" type="checkbox" checked style="width:auto;"> Cuenta activa
+            </label>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="guardarUsuario()">Guardar / Actualizar</button>
+          <button type="button" onclick="limpiarUsuario()">Nuevo</button>
+        </div>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Vigencia</th><th>Acciones</th></tr></thead>
+          <tbody id="usrTabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. PERIODO DE PRUEBA Y COMPARTIR (SOLO SUPERADMIN) -->
+    <section id="tab-licencia" class="tab-sec hidden">
+      <div class="card">
+        <h3>Periodo de prueba general del sistema</h3>
+        <div id="licEstadoBox" class="alert ok" style="margin-bottom:12px;">Cargando...</div>
+        <div class="grid grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>Duración (días)</label>
+            <input id="licDias" type="number" min="1" max="365" value="15">
+          </div>
+          <div>
+            <label>Observación</label>
+            <input id="licObs" placeholder="Ej. Prueba comercial - Cliente X">
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="iniciarPruebaGlobal()">Iniciar prueba (días)</button>
+          <button type="button" onclick="extenderPruebaGlobal()">Extender (+días)</button>
+          <button type="button" onclick="iniciarPruebaGlobal(7)">Prueba 7 días</button>
+          <button type="button" onclick="iniciarPruebaGlobal(15)">Prueba 15 días</button>
+          <button type="button" onclick="iniciarPruebaGlobal(30)">Prueba 30 días</button>
+          <button type="button" class="success" onclick="activarPermanenteGlobal()">Licencia permanente</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Usuarios con permiso temporal activo o vencido</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Vence</th><th>Estado</th><th>Acciones rápidas</th></tr></thead>
+            <tbody id="licTempTabla"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Compartir mi sistema en la web</h3>
+        <p style="margin-top:0; color:var(--muted); font-size:13.5px;">
+          Comparte estos enlaces personalizados con otros dispositivos en tu red Wi-Fi o crea un enlace público de internet usando el archivo <strong>compartir-publico.bat</strong>.
+        </p>
+        <div id="shareLinks" class="grid" style="gap:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="creator-foot">
+    Sistema de Ventas Delivery Chicken Good · Creado por <strong>Marleny Jovany Peña Medina</strong>
+  </footer>
+</div>
+
+<!-- MODAL CAMBIAR CLAVE -->
+<div id="modalClave" class="modal-bg hidden">
+  <form class="modal" id="formClave">
+    <h3>Cambiar mi contraseña</h3>
+    <div class="grid" style="margin-bottom:14px;">
+      <div><label>Contraseña actual</label><input id="clActual" type="password" required></div>
+      <div><label>Nueva contraseña (mín. 6 caracteres)</label><input id="clNueva" type="password" required minlength="6"></div>
+      <div><label>Confirmar contraseña</label><input id="clConf" type="password" required minlength="6"></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;">
+      <button type="button" onclick="cerrarModalClave()">Cancelar</button>
+      <button type="submit" class="primary">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+const state = {
+  user: null,
+  licencia: null,
+  tab: 'pedido',
+  carrito: [],
+  productosCache: [],
+  pedidoSelId: null,
+  usuariosCache: []
+};
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let toastTimer;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = 'hidden', 3600);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && state.user) {
+      mostrarLogin(data.error || 'Sesión expirada.');
+    }
+    throw new Error(data.error || 'Error en la operación');
+  }
+  return data;
+}
+
+function mostrarLogin(msg = '') {
+  state.user = null;
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  const err = document.getElementById('loginError');
+  if (msg) { err.textContent = msg; err.classList.remove('hidden'); }
+  else { err.classList.add('hidden'); }
+  document.getElementById('inPass').value = '';
+}
+
+function mostrarApp(data) {
+  state.user = data.usuario;
+  state.licencia = data.licencia;
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('lblUsuario').textContent = `${state.user.nombre} [${state.user.rol}]`;
+  renderBanner();
+  renderTabs();
+  abrirTab('pedido');
+}
+
+function renderBanner() {
+  const b = document.getElementById('trialBanner');
+  const lic = state.licencia;
+  const u = state.user;
+  if (!lic || !u) { b.className = 'hidden'; return; }
+  if (lic.esPrueba && lic.vencida) {
+    b.textContent = `ATENCIÓN: El periodo de prueba del sistema venció el ${lic.fechaFin}. Solo el Super Administrador puede ingresar.`;
+    b.className = 'err';
+  } else if (lic.esPrueba && lic.fechaFin) {
+    const extra = u.expiraEn ? ` | Tu permiso temporal vence el ${u.expiraEn}` : '';
+    b.textContent = `Periodo de prueba activo — vence el ${lic.fechaFin} (${lic.restante} restantes)${extra}`;
+    b.className = 'warn';
+  } else if (u.expiraEn) {
+    b.textContent = `Acceso en periodo de prueba temporal — tu permiso vence el ${u.expiraEn}`;
+    b.className = 'warn';
+  } else {
+    b.className = 'hidden';
+  }
+}
+
+function renderTabs() {
+  const u = state.user;
+  const defs = [
+    ['pedido', 'Nuevo pedido', true],
+    ['seguimiento', 'Seguimiento', true],
+    ['productos', 'Productos', u.esAdmin],
+    ['clientes', 'Clientes', true],
+    ['repartidores', 'Repartidores', u.esAdmin],
+    ['reportes', 'Reportes', u.esAdmin],
+    ['usuarios', 'Usuarios', u.esSuperAdmin],
+    ['licencia', 'Periodo de prueba', u.esSuperAdmin]
+  ];
+  const nav = document.getElementById('navTabs');
+  nav.innerHTML = defs.filter(d => d[2]).map(([id, label]) =>
+    `<button type="button" data-tab="${id}" onclick="abrirTab('${id}')">${label}</button>`
+  ).join('');
+}
+
+async function abrirTab(id) {
+  state.tab = id;
+  document.querySelectorAll('#navTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.tab-sec').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + id));
+  try {
+    if (id === 'pedido') await cargarNuevoPedido();
+    else if (id === 'seguimiento') await cargarSeguimiento();
+    else if (id === 'productos') await cargarProductos();
+    else if (id === 'clientes') await cargarClientes();
+    else if (id === 'repartidores') await cargarRepartidores();
+    else if (id === 'reportes') await cargarReportes();
+    else if (id === 'usuarios') await cargarUsuarios();
+    else if (id === 'licencia') await cargarLicencia();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+// --- LOGIN / LOGOUT / CLAVE ---
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('loginError');
+  err.classList.add('hidden');
+  try {
+    const data = await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        usuario: document.getElementById('inUser').value.trim(),
+        clave: document.getElementById('inPass').value
+      })
+    });
+    mostrarApp(data);
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.classList.remove('hidden');
+  }
+});
+
+async function cerrarSesion() {
+  try { await api('/api/logout', { method: 'POST' }); } catch {}
+  mostrarLogin();
+}
+
+function abrirModalClave() {
+  document.getElementById('formClave').reset();
+  document.getElementById('modalClave').classList.remove('hidden');
+}
+function cerrarModalClave() { document.getElementById('modalClave').classList.add('hidden'); }
+document.getElementById('formClave').addEventListener('submit', async e => {
+  e.preventDefault();
+  const actual = document.getElementById('clActual').value;
+  const nueva = document.getElementById('clNueva').value;
+  const conf = document.getElementById('clConf').value;
+  if (nueva !== conf) return toast('Las contraseñas nuevas no coinciden.', 'err');
+  try {
+    await api('/api/cambiar-clave', { method: 'POST', body: JSON.stringify({ claveActual: actual, claveNueva: nueva }) });
+    cerrarModalClave();
+    toast('Contraseña actualizada correctamente.');
+  } catch (ex) { toast(ex.message, 'err'); }
+});
+
+// --- 1. NUEVO PEDIDO ---
+async function cargarNuevoPedido() {
+  const [clientes, productos] = await Promise.all([api('/api/clientes'), api('/api/productos')]);
+  state.productosCache = productos.filter(p => Number(p.stock) > 0);
+  document.getElementById('npCliente').innerHTML = clientes.length
+    ? clientes.map(c => `<option value="${c.id}">${esc(c.nombre)} — ${esc(c.direccion)}</option>`).join('')
+    : '<option value="">Sin clientes registrados</option>';
+  document.getElementById('npProducto').innerHTML = state.productosCache.length
+    ? state.productosCache.map(p => `<option value="${p.id}">${esc(p.nombre)} — S/ ${Number(p.precio).toFixed(2)} (Stock: ${p.stock})</option>`).join('')
+    : '<option value="">Sin productos con stock</option>';
+  renderCarrito();
+}
+
+function agregarCarrito() {
+  const idProd = Number(document.getElementById('npProducto').value);
+  const cant = Number(document.getElementById('npCantidad').value);
+  const prod = state.productosCache.find(p => Number(p.id) === idProd);
+  if (!prod) return toast('No hay productos disponibles.', 'err');
+  if (cant < 1) return toast('Cantidad inválida.', 'err');
+  const ex = state.carrito.find(i => i.idProducto === idProd);
+  if (ex) ex.cantidad += cant;
+  else state.carrito.push({ idProducto: idProd, nombre: prod.nombre, precio: Number(prod.precio), cantidad: cant });
+  renderCarrito();
+}
+
+function quitarCarrito(idx) { state.carrito.splice(idx, 1); renderCarrito(); }
+
+function renderCarrito() {
+  const tb = document.getElementById('npCarrito');
+  let total = 0;
+  tb.innerHTML = state.carrito.map((it, i) => {
+    const sub = Math.round(it.precio * it.cantidad * 100) / 100;
+    total = Math.round((total + sub) * 100) / 100;
+    return `<tr>
+      <td>${esc(it.nombre)}</td><td>${it.cantidad}</td><td>${it.precio.toFixed(2)}</td><td>${sub.toFixed(2)}</td>
+      <td><button type="button" class="danger sm" onclick="quitarCarrito(${i})">Quitar</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Agrega productos al carrito</td></tr>';
+  document.getElementById('npTotal').textContent = `Total: S/ ${total.toFixed(2)}`;
+}
+
+async function registrarPedido() {
+  const idCliente = Number(document.getElementById('npCliente').value);
+  if (!idCliente) return toast('Registre un cliente primero.', 'err');
+  if (!state.carrito.length) return toast('Agregue al menos un producto.', 'err');
+  try {
+    const r = await api('/api/pedidos', {
+      method: 'POST',
+      body: JSON.stringify({
+        idCliente,
+        items: state.carrito.map(i => ({ idProducto: i.idProducto, cantidad: i.cantidad }))
+      })
+    });
+    state.carrito = [];
+    toast(`Pedido N° ${r.idPedido} registrado (S/ ${Number(r.total).toFixed(2)}).`);
+    await cargarNuevoPedido();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+// --- 2. SEGUIMIENTO ---
+async function cargarSeguimiento() {
+  const [pedidos, reps] = await Promise.all([api('/api/pedidos'), api('/api/repartidores')]);
+  const disp = reps.filter(r => r.estado === 'Disponible');
+  document.getElementById('segRepartidor').innerHTML = disp.length
+    ? disp.map(r => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('')
+    : '<option value="">Sin repartidores disponibles</option>';
+  const tb = document.getElementById('segTabla');
+  tb.innerHTML = pedidos.map(p => {
+    const cls = p.estado === 'Entregado' ? 'b-ok' : p.estado === 'En camino' ? 'b-info' : p.estado === 'Cancelado' ? 'b-err' : 'b-warn';
+    const sel = state.pedidoSelId === Number(p.id) ? 'selected' : '';
+    return `<tr class="${sel}" onclick="seleccionarPedido(${p.id})" style="cursor:pointer;">
+      <td>#${p.id}</td><td>${esc(p.fecha)}</td><td>${esc(p.cliente)}</td><td>${esc(p.direccion)}</td>
+      <td>${esc(p.repartidor)}</td><td>${Number(p.total).toFixed(2)}</td>
+      <td><span class="badge ${cls}">${esc(p.estado)}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No hay pedidos aún</td></tr>';
+  if (state.pedidoSelId) await cargarDetallePedido(state.pedidoSelId);
+}
+
+async function seleccionarPedido(id) {
+  state.pedidoSelId = Number(id);
+  document.querySelectorAll('#segTabla tr').forEach(tr => tr.classList.remove('selected'));
+  const rows = [...document.querySelectorAll('#segTabla tr')];
+  const target = rows.find(r => r.firstElementChild?.textContent === '#' + id);
+  if (target) target.classList.add('selected');
+  await cargarDetallePedido(id);
+}
+
+async function cargarDetallePedido(id) {
+  document.getElementById('segDetTitulo').textContent = `Detalle del pedido #${id}`;
+  const det = await api(`/api/pedidos/${id}/detalle`);
+  document.getElementById('segDetalle').innerHTML = det.map(d =>
+    `<tr><td>${esc(d.producto)}</td><td>${d.cantidad}</td><td>${Number(d.precio).toFixed(2)}</td><td>${Number(d.subtotal).toFixed(2)}</td></tr>`
+  ).join('');
+}
+
+async function cambiarEstadoPedido(accion) {
+  if (!state.pedidoSelId) return toast('Seleccione un pedido de la tabla.', 'err');
+  const idRepartidor = Number(document.getElementById('segRepartidor').value || 0);
+  try {
+    await api(`/api/pedidos/${state.pedidoSelId}/estado`, {
+      method: 'POST',
+      body: JSON.stringify({ accion, idRepartidor })
+    });
+    toast('Estado del pedido actualizado.');
+    await cargarSeguimiento();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+// --- 3. PRODUCTOS ---
+async function cargarProductos() {
+  const list = await api('/api/productos');
+  document.getElementById('prodTabla').innerHTML = list.map(p => `<tr>
+    <td>${p.id}</td><td>${esc(p.nombre)}</td><td>${esc(p.categoria)}</td>
+    <td>${Number(p.precio).toFixed(2)}</td><td>${p.stock}</td>
+    <td>
+      <button type="button" class="sm" onclick='editarProducto(${JSON.stringify(p)})'>Editar</button>
+      <button type="button" class="danger sm" onclick="eliminarProducto(${p.id})">Eliminar</button>
+    </td>
+  </tr>`).join('');
+}
+function editarProducto(p) {
+  document.getElementById('prodId').value = p.id;
+  document.getElementById('prodNombre').value = p.nombre;
+  document.getElementById('prodCat').value = p.categoria;
+  document.getElementById('prodPrecio').value = p.precio;
+  document.getElementById('prodStock').value = p.stock;
+}
+function limpiarProducto() {
+  ['prodId','prodNombre','prodCat','prodPrecio','prodStock'].forEach(id => document.getElementById(id).value = '');
+}
+async function guardarProducto() {
+  const id = document.getElementById('prodId').value;
+  const body = {
+    nombre: document.getElementById('prodNombre').value,
+    categoria: document.getElementById('prodCat').value,
+    precio: document.getElementById('prodPrecio').value,
+    stock: document.getElementById('prodStock').value
+  };
+  try {
+    await api(id ? `/api/productos/${id}` : '/api/productos', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+    limpiarProducto(); toast('Producto guardado.'); await cargarProductos();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+async function eliminarProducto(id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  try { await api(`/api/productos/${id}`, { method: 'DELETE' }); toast('Producto eliminado.'); await cargarProductos(); }
+  catch (ex) { toast(ex.message, 'err'); }
+}
+
+// --- 4. CLIENTES ---
+async function cargarClientes() {
+  const list = await api('/api/clientes');
+  document.getElementById('cliTabla').innerHTML = list.map(c => `<tr>
+    <td>${c.id}</td><td>${esc(c.nombre)}</td><td>${esc(c.telefono)}</td><td>${esc(c.direccion)}</td>
+    <td>
+      <button type="button" class="sm" onclick='editarCliente(${JSON.stringify(c)})'>Editar</button>
+      <button type="button" class="danger sm" onclick="eliminarCliente(${c.id})">Eliminar</button>
+    </td>
+  </tr>`).join('');
+}
+function editarCliente(c) {
+  document.getElementById('cliId').value = c.id;
+  document.getElementById('cliNombre').value = c.nombre;
+  document.getElementById('cliTel').value = c.telefono;
+  document.getElementById('cliDir').value = c.direccion;
+}
+function limpiarCliente() { ['cliId','cliNombre','cliTel','cliDir'].forEach(id => document.getElementById(id).value = ''); }
+async function guardarCliente() {
+  const id = document.getElementById('cliId').value;
+  const body = {
+    nombre: document.getElementById('cliNombre').value,
+    telefono: document.getElementById('cliTel').value,
+    direccion: document.getElementById('cliDir').value
+  };
+  try {
+    await api(id ? `/api/clientes/${id}` : '/api/clientes', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+    limpiarCliente(); toast('Cliente guardado.'); await cargarClientes();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+async function eliminarCliente(id) {
+  if (!confirm('¿Eliminar este cliente?')) return;
+  try { await api(`/api/clientes/${id}`, { method: 'DELETE' }); toast('Cliente eliminado.'); await cargarClientes(); }
+  catch (ex) { toast(ex.message, 'err'); }
+}
+
+// --- 5. REPARTIDORES ---
+async function cargarRepartidores() {
+  const list = await api('/api/repartidores');
+  document.getElementById('repTabla').innerHTML = list.map(r => `<tr>
+    <td>${r.id}</td><td>${esc(r.nombre)}</td><td>${esc(r.telefono)}</td>
+    <td><span class="badge ${r.estado === 'Disponible' ? 'b-ok' : 'b-info'}">${esc(r.estado)}</span></td>
+    <td>
+      <button type="button" class="sm" onclick='editarRepartidor(${JSON.stringify(r)})'>Editar</button>
+      <button type="button" class="danger sm" onclick="eliminarRepartidor(${r.id})">Eliminar</button>
+    </td>
+  </tr>`).join('');
+}
+function editarRepartidor(r) {
+  document.getElementById('repId').value = r.id;
+  document.getElementById('repNombre').value = r.nombre;
+  document.getElementById('repTel').value = r.telefono;
+}
+function limpiarRepartidor() { ['repId','repNombre','repTel'].forEach(id => document.getElementById(id).value = ''); }
+async function guardarRepartidor() {
+  const id = document.getElementById('repId').value;
+  const body = { nombre: document.getElementById('repNombre').value, telefono: document.getElementById('repTel').value };
+  try {
+    await api(id ? `/api/repartidores/${id}` : '/api/repartidores', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+    limpiarRepartidor(); toast('Repartidor guardado.'); await cargarRepartidores();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+async function eliminarRepartidor(id) {
+  if (!confirm('¿Eliminar este repartidor?')) return;
+  try { await api(`/api/repartidores/${id}`, { method: 'DELETE' }); toast('Repartidor eliminado.'); await cargarRepartidores(); }
+  catch (ex) { toast(ex.message, 'err'); }
+}
+
+// --- 6. REPORTES ---
+async function cargarReportes() {
+  const r = await api('/api/reportes');
+  document.getElementById('repVentas').textContent = `S/ ${Number(r.ventasHoy).toFixed(2)}`;
+  document.getElementById('repPedidos').textContent = r.pedidosHoy;
+  document.getElementById('repPendientes').textContent = r.pendientes;
+  document.getElementById('repTop').innerHTML = (r.topProductos || []).map(p =>
+    `<tr><td>${esc(p.producto)}</td><td>${p.unidades}</td><td>${Number(p.ingresos).toFixed(2)}</td></tr>`
+  ).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted);">Aún no hay ventas registradas</td></tr>';
+}
+
+// --- 7. USUARIOS ---
+function toggleVigenciaUsuario() {
+  const esSuper = document.getElementById('usrRol').value === 'SUPERADMIN';
+  const sel = document.getElementById('usrVig');
+  const dias = document.getElementById('usrDias');
+  if (esSuper) {
+    sel.value = 'PERMANENTE'; sel.disabled = true; dias.disabled = true;
+  } else {
+    sel.disabled = false; dias.disabled = sel.value !== 'CUSTOM';
+  }
+}
+
+async function cargarUsuarios() {
+  const list = await api('/api/usuarios');
+  state.usuariosCache = list;
+  document.getElementById('usrTabla').innerHTML = list.map(u => {
+    const vigCls = u.vencido ? 'b-err' : (u.expiraEn ? 'b-warn' : 'b-ok');
+    return `<tr>
+      <td>${u.id}</td><td>${esc(u.nombre)}</td><td><code>${esc(u.usuario)}</code></td>
+      <td><span class="badge b-info">${esc(u.rol)}</span></td>
+      <td><span class="badge ${u.activo ? 'b-ok' : 'b-err'}">${u.activo ? 'Activo' : 'Inactivo'}</span></td>
+      <td><span class="badge ${vigCls}">${esc(u.vigencia)}</span></td>
+      <td>
+        <button type="button" class="sm" onclick="editarUsuario(${u.id})">Editar</button>
+        <button type="button" class="danger sm" onclick="eliminarUsuario(${u.id})">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function setOpcionesVigencia(incluirMantener) {
+  const sel = document.getElementById('usrVig');
+  sel.innerHTML = (incluirMantener ? '<option value="MANTENER">Mantener vencimiento actual</option>' : '')
+    + '<option value="PERMANENTE">Permanente</option>'
+    + '<option value="7">Prueba: 7 días</option>'
+    + '<option value="15">Prueba: 15 días</option>'
+    + '<option value="30">Prueba: 30 días</option>'
+    + '<option value="CUSTOM">Prueba: personalizado (días)</option>';
+}
+
+function editarUsuario(id) {
+  const u = state.usuariosCache.find(x => Number(x.id) === Number(id));
+  if (!u) return;
+  document.getElementById('usrId').value = u.id;
+  document.getElementById('usrNombre').value = u.nombre;
+  document.getElementById('usrUser').value = u.usuario;
+  document.getElementById('usrClave').value = '';
+  document.getElementById('usrRol').value = u.rol;
+  document.getElementById('usrActivo').checked = !!u.activo;
+  setOpcionesVigencia(!!u.expiraEn);
+  document.getElementById('usrVig').value = (u.expiraEn && u.rol !== 'SUPERADMIN') ? 'MANTENER' : 'PERMANENTE';
+  toggleVigenciaUsuario();
+}
+
+function limpiarUsuario() {
+  document.getElementById('usrId').value = '';
+  document.getElementById('usrNombre').value = '';
+  document.getElementById('usrUser').value = '';
+  document.getElementById('usrClave').value = '';
+  document.getElementById('usrRol').value = 'OPERADOR';
+  document.getElementById('usrActivo').checked = true;
+  setOpcionesVigencia(false);
+  document.getElementById('usrVig').value = 'PERMANENTE';
+  document.getElementById('usrDias').value = 7;
+  toggleVigenciaUsuario();
+}
+
+async function guardarUsuario() {
+  const id = document.getElementById('usrId').value;
+  const vig = document.getElementById('usrVig').value;
+  let vigenciaModo = 'PERMANENTE', diasPrueba = 0;
+  if (vig === 'MANTENER') { vigenciaModo = 'MANTENER'; }
+  else if (vig === 'CUSTOM') { vigenciaModo = 'DIAS'; diasPrueba = Number(document.getElementById('usrDias').value); }
+  else if (vig !== 'PERMANENTE') { vigenciaModo = 'DIAS'; diasPrueba = Number(vig); }
+
+  const body = {
+    nombre: document.getElementById('usrNombre').value,
+    usuario: document.getElementById('usrUser').value,
+    clave: document.getElementById('usrClave').value,
+    rol: document.getElementById('usrRol').value,
+    activo: document.getElementById('usrActivo').checked,
+    vigenciaModo,
+    diasPrueba
+  };
+  try {
+    await api(id ? `/api/usuarios/${id}` : '/api/usuarios', { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
+    limpiarUsuario(); toast('Usuario guardado correctamente.'); await cargarUsuarios();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+async function eliminarUsuario(id) {
+  if (!confirm('¿Eliminar el usuario seleccionado?')) return;
+  try { await api(`/api/usuarios/${id}`, { method: 'DELETE' }); toast('Usuario eliminado.'); await cargarUsuarios(); }
+  catch (ex) { toast(ex.message, 'err'); }
+}
+
+// --- 8. LICENCIA / PERIODO DE PRUEBA / COMPARTIR ---
+async function cargarLicencia() {
+  const [data, red] = await Promise.all([api('/api/licencia'), api('/api/info-red')]);
+  state.licencia = data.licencia;
+  renderBanner();
+  const lic = data.licencia;
+  const box = document.getElementById('licEstadoBox');
+  if (!lic.esPrueba) {
+    box.className = 'alert ok';
+    box.textContent = `LICENCIA PERMANENTE — Sin vencimiento. Obs.: ${lic.observacion || '-'}`;
+  } else if (lic.vencida) {
+    box.className = 'alert err';
+    box.textContent = `PERIODO DE PRUEBA VENCIDO el ${lic.fechaFin}. Solo el Super Administrador puede ingresar. Obs.: ${lic.observacion || '-'}`;
+  } else {
+    box.className = 'alert warn';
+    box.textContent = `PERIODO DE PRUEBA ACTIVO — Vence el ${lic.fechaFin} (${lic.restante} restantes). Obs.: ${lic.observacion || '-'}`;
+  }
+  if (!document.getElementById('licObs').value && lic.observacion) {
+    document.getElementById('licObs').value = lic.observacion;
+  }
+
+  document.getElementById('licTempTabla').innerHTML = (data.temporales || []).map(t => {
+    const cls = t.estado === 'Vigente' ? 'b-warn' : 'b-err';
+    return `<tr>
+      <td>${t.id}</td><td>${esc(t.nombre)}</td><td><code>${esc(t.usuario)}</code></td><td>${esc(t.rol)}</td>
+      <td>${esc(t.vence)}</td><td><span class="badge ${cls}">${esc(t.estado)}</span></td>
+      <td class="row">
+        <button type="button" class="sm" onclick="accionTemporal(${t.id},'EXTENDER',7)">+7d</button>
+        <button type="button" class="sm" onclick="accionTemporal(${t.id},'EXTENDER',15)">+15d</button>
+        <button type="button" class="success sm" onclick="accionTemporal(${t.id},'PERMANENTE')">Permanente</button>
+        <button type="button" class="danger sm" onclick="accionTemporal(${t.id},'FINALIZAR')">Finalizar</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No hay usuarios con permiso temporal asignado</td></tr>';
+
+  const ruta = red.ruta || '/marleny-pena';
+  const urls = [`http://localhost:${red.puerto}${ruta}`, ...(red.ips || []).map(ip => `http://${ip}:${red.puerto}${ruta}`)];
+  document.getElementById('shareLinks').innerHTML = urls.map((u, idx) => `
+    <div class="row" style="align-items:center;">
+      <strong style="min-width:120px;">${idx === 0 ? 'Esta PC:' : 'Red Wi-Fi:'}</strong>
+      <div class="code-box" style="flex:1;">${esc(u)}</div>
+      <button type="button" class="sm" onclick="copiarTexto('${esc(u)}')">Copiar</button>
+    </div>
+  `).join('');
+}
+
+async function iniciarPruebaGlobal(diasFijo) {
+  const dias = diasFijo || Number(document.getElementById('licDias').value);
+  if (!confirm(`¿Activar un periodo de prueba general de ${dias} días a partir de ahora?`)) return;
+  try {
+    await api('/api/licencia/prueba', {
+      method: 'POST',
+      body: JSON.stringify({ dias, observacion: document.getElementById('licObs').value })
+    });
+    toast(`Periodo de prueba de ${dias} días activado.`);
+    await cargarLicencia();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+async function extenderPruebaGlobal() {
+  const dias = Number(document.getElementById('licDias').value);
+  try {
+    await api('/api/licencia/extender', { method: 'POST', body: JSON.stringify({ dias }) });
+    toast(`Periodo de prueba extendido en +${dias} días.`);
+    await cargarLicencia();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+async function activarPermanenteGlobal() {
+  if (!confirm('¿Activar LICENCIA PERMANENTE (sin vencimiento global)?')) return;
+  try {
+    await api('/api/licencia/permanente', {
+      method: 'POST',
+      body: JSON.stringify({ observacion: document.getElementById('licObs').value })
+    });
+    toast('Licencia permanente activada.');
+    await cargarLicencia();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+async function accionTemporal(id, accion, dias = 7) {
+  if (accion === 'FINALIZAR' && !confirm('¿Finalizar inmediatamente la prueba de este usuario?')) return;
+  try {
+    await api(`/api/usuarios/${id}/temporal`, { method: 'POST', body: JSON.stringify({ accion, dias }) });
+    toast('Permiso temporal actualizado.');
+    await cargarLicencia();
+  } catch (ex) { toast(ex.message, 'err'); }
+}
+
+function copiarTexto(t) {
+  navigator.clipboard?.writeText(t).then(() => toast('Enlace copiado: ' + t)).catch(() => toast(t));
+}
+
+// Auto-verificar si ya hay sesión activa al recargar la página
+(async function init() {
+  try {
+    const data = await api('/api/me');
+    mostrarApp(data);
+  } catch {
+    mostrarLogin();
+  }
+})();
+</script>
+</body>
+</html>

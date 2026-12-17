@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: chickengood-marleny-pena
+    runtime: docker
+    plan: free
+    healthCheckPath: /marleny-pena
+    envVars:
+      - key: DB_MODE
+        value: h2
+      - key: H2_PATH
+        value: /tmp/chickengood_db
